@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="InsureSmart AI — Système intelligent de gestion des contrats d'assurance">
+    <title>{% block title %}InsureSmart AI{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Premium Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font-main: 'Outfit', sans-serif;
+            --accent-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+        body { font-family: var(--font-main) !important; letter-spacing: -0.01em; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    {% block layout %}
+    <div class="app-layout">
+{% block sidebar %}
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">Insure<span>Smart AI</span></div>
+                <div class="user-badge">
+                    {% if session.role == 'agent' %}Agent{% else %}Client{% endif %}
+                    · {{ session.full_name }}
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                {% if session.role == 'agent' %}
+                <a href="{{ url_for('agent.dashboard') }}" class="nav-link {% if request.endpoint == 'agent.dashboard' %}active{% endif %}">
+                    <span class="icon">📊</span> Tableau de bord
+                </a>
+                <a href="{{ url_for('agent.add_client') }}" class="nav-link {% if request.endpoint == 'agent.add_client' %}active{% endif %}">
+                    <span class="icon">➕</span> Ajouter un client
+                </a>
+                <a href="{{ url_for('agent.clients') }}" class="nav-link {% if request.endpoint == 'agent.clients' %}active{% endif %}">
+                    <span class="icon">👥</span> Gestion des clients
+                </a>
+                <a href="{{ url_for('agent.claims') }}" class="nav-link {% if request.endpoint == 'agent.claims' %}active{% endif %}">
+                    <span class="icon">⚠️</span> Gestion des sinistres
+                </a>
+                <a href="{{ url_for('agent.ml_performance') }}" class="nav-link {% if request.endpoint == 'agent.ml_performance' %}active{% endif %}">
+                    <span class="icon">🤖</span> Performance ML
+                </a>
+                {% else %}
+                <a href="{{ url_for('client.dashboard') }}" class="nav-link {% if request.endpoint == 'client.dashboard' and not result %}active{% endif %}">
+                    <span class="icon">🏠</span> Mon espace
+                </a>
+                <a href="{{ url_for('client.analyse') }}" class="nav-link {% if request.endpoint == 'client.analyse' %}active{% endif %}">
+                    <span class="icon">📋</span> Mon analyse
+                </a>
+                <a href="{{ url_for('client.contracts') }}" class="nav-link {% if request.endpoint == 'client.contracts' %}active{% endif %}">
+                    <span class="icon">📄</span> Mes Contrats
+                </a>
+                <a href="{{ url_for('client.claims') }}" class="nav-link {% if request.endpoint == 'client.claims' %}active{% endif %}">
+                    <span class="icon">⚠️</span> Mes Sinistres
+                </a>
+                <a href="{{ url_for('client.notifications') }}" class="nav-link {% if request.endpoint == 'client.notifications' %}active{% endif %}">
+                    <span class="icon">📬</span> Mes Messages
+                </a>
+                <a href="{{ url_for('client.billing') }}" class="nav-link {% if request.endpoint == 'client.billing' %}active{% endif %}">
+                    <span class="icon">💳</span> Facturation
+                </a>
+                {% endif %}
+
+                <!-- Notification Center -->
+                <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.06);">
+                    <div style="padding: 0 14px 8px; font-size: 10px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.1em; display: flex; justify-content: space-between; align-items: center;">
+                        <span>Notifications</span>
+                        {% if unread_count > 0 %}
+                        <span style="background: var(--danger); color: white; padding: 1px 6px; border-radius: 10px; font-size: 9px; font-weight: 800;">{{ unread_count }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div style="max-height: 180px; overflow-y: auto; padding: 0 6px;">
+                        {% for n in notifications[:5] %}
+                        <div style="padding: 10px; border-radius: 8px; background: {{ 'rgba(59,130,246,0.1)' if not n.is_read else 'transparent' }}; border: 1px solid {{ 'rgba(59,130,246,0.2)' if not n.is_read else 'transparent' }}; margin-bottom: 6px;">
+                            <div style="font-size: 11px; line-height: 1.4; color: {{ 'white' if not n.is_read else 'rgba(255,255,255,0.5)' }};">
+                                {{ n.message }}
+                            </div>
+                            <div style="font-size: 9px; opacity: 0.4; margin-top: 4px;">{{ n.date.strftime('%H:%M') if n.date else '' }}</div>
+                        </div>
+                        {% endfor %}
+                        
+                        {% if notifications %}
+                        <a href="{{ url_for('auth.clear_notifications') }}" style="display: block; text-align: center; color: var(--accent); padding: 8px; font-size: 10px; font-weight: 600; text-decoration: none;">Marquer tout comme lu</a>
+                        {% else %}
+                        <div style="text-align: center; padding: 20px; color: rgba(255,255,255,0.2); font-size: 11px;">Aucune notification</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="theme-toggle" onclick="toggleTheme()" id="theme-toggle-btn">
+                    <span class="icon" id="theme-icon">🌙</span>
+                    <span id="theme-label">Mode clair</span>
+                </button>
+                <a href="{{ url_for('auth.change_password') }}" class="nav-link {% if request.endpoint == 'auth.change_password' %}active{% endif %}">
+                    <span class="icon">🔑</span> Changer Password
+                </a>
+                <a href="{{ url_for('auth.logout') }}" class="nav-link">
+                    <span class="icon">🚪</span> Déconnexion
+                </a>
+            </div>
+        </aside>
+{% endblock %}
+
+        <!-- Main Content -->
+        <main class="main-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% endblock %}
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        // ─── Theme Toggle ───
+        function getTheme() {
+            return localStorage.getItem('insuresmart-theme') || 'dark';
+        }
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            const icon = document.getElementById('theme-icon');
+            const label = document.getElementById('theme-label');
+            if (icon && label) {
+                icon.textContent = theme === 'dark' ? '☀️' : '🌙';
+                label.textContent = theme === 'dark' ? 'Mode clair' : 'Mode sombre';
+            }
+        }
+        function toggleTheme() {
+            const current = getTheme();
+            const next = current === 'dark' ? 'light' : 'dark';
+            localStorage.setItem('insuresmart-theme', next);
+            applyTheme(next);
+        }
+        // Apply saved theme on load
+        applyTheme(getTheme());
+    </script>
+    <script>
+        // Real-time Notification Polling for Agent
+        let lastClaimCount = null;
+        async function checkNewClaims() {
+            if (!window.location.pathname.includes('/agent')) return;
+            try {
+                const res = await fetch('/agent/api/new_claims_count');
+                const data = await res.json();
+                if (lastClaimCount !== null && data.count > lastClaimCount) {
+                    showGlobalToast("🔔 Nouveau sinistre déclaré ! Vérifiez la liste.");
+                    if (window.location.pathname.includes('/agent/claims')) {
+                         // Optional: reload table
+                    }
+                }
+                lastClaimCount = data.count;
+            } catch(e) {}
+        }
+        function showGlobalToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = 'alert alert-info';
+            toast.style.position = 'fixed';
+            toast.style.top = '20px';
+            toast.style.right = '20px';
+            toast.style.zIndex = '9999';
+            toast.style.animation = 'slideIn 0.3s ease';
+            toast.innerHTML = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 5000);
+        }
+        setInterval(checkNewClaims, 10000);
+        checkNewClaims();
+    </script>
+    {% block scripts %}{% endblock %}
+    <!-- Chatbot IA -->
+    <div id="ai-chatbot" class="chatbot-container">
+        <div class="chatbot-header">
+            <div class="bot-info">
+                <span class="bot-avatar">🤖</span>
+                <div>
+                    <div class="bot-name">Assistant InsureSmart</div>
+                    <div class="bot-status">En ligne • IA</div>
+                </div>
+            </div>
+            <button onclick="toggleChat()" class="close-chat">×</button>
+        </div>
+        <div id="chat-messages" class="chat-messages">
+            <div class="message bot">Bonjour ! Je suis votre assistant IA. Comment puis-je vous aider aujourd'hui ?</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" placeholder="Posez votre question..." onkeypress="handleChatKey(event)">
+            <button onclick="sendChatMessage()" class="send-btn">➔</button>
+        </div>
+    </div>
+    <button id="chatbot-toggle" class="chatbot-fab" onclick="toggleChat()">
+        <span class="fab-icon">💬</span>
+    </button>
+
+    <style>
+        .chatbot-fab { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; border-radius: 50%; background: var(--primary); color: white; border: none; cursor: pointer; box-shadow: 0 8px 24px rgba(37,99,235,0.4); z-index: 1000; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .chatbot-fab:hover { transform: scale(1.1) rotate(5deg); }
+        .chatbot-container { position: fixed; bottom: 100px; right: 30px; width: 350px; height: 500px; background: rgba(15,23,42,0.9); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; display: none; flex-direction: column; z-index: 1001; box-shadow: 0 12px 48px rgba(0,0,0,0.4); overflow: hidden; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .chatbot-header { padding: 16px; background: rgba(37,99,235,0.1); border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; }
+        .bot-info { display: flex; align-items: center; gap: 12px; }
+        .bot-avatar { width: 40px; height: 40px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        .bot-name { font-weight: 600; font-size: 14px; }
+        .bot-status { font-size: 11px; color: var(--success); }
+        .close-chat { background: none; border: none; color: white; font-size: 24px; cursor: pointer; opacity: 0.5; }
+        .chat-messages { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; scroll-behavior: smooth; }
+        .message { padding: 10px 14px; border-radius: 14px; max-width: 80%; font-size: 13px; line-height: 1.4; }
+        .message.bot { background: rgba(255,255,255,0.05); align-self: flex-start; border-bottom-left-radius: 2px; }
+        .message.user { background: var(--primary); align-self: flex-end; border-bottom-right-radius: 2px; }
+        .chat-input-area { padding: 12px; background: rgba(0,0,0,0.2); border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 8px; }
+        #chat-input { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 8px 12px; color: white; outline: none; font-size: 13px; }
+        .send-btn { background: var(--primary); border: none; color: white; width: 36px; height: 36px; border-radius: 10px; cursor: pointer; }
+    </style>
+
+    <script>
+        function toggleChat() {
+            const chat = document.getElementById('ai-chatbot');
+            chat.style.display = chat.style.display === 'flex' ? 'none' : 'flex';
+        }
+        function handleChatKey(e) { if(e.key === 'Enter') sendChatMessage(); }
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if(!msg) return;
+            
+            appendMessage('user', msg);
+            input.value = '';
+            
+            try {
+                const response = await fetch('/api/chatbot', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({message: msg})
+                });
+                const data = await response.json();
+                appendMessage('bot', data.reply);
+            } catch(e) {
+                appendMessage('bot', "Désolé, je rencontre une petite erreur technique. Réessayez ?");
+            }
+        }
+        function appendMessage(role, text) {
+            const container = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = `message ${role}`;
+            div.innerText = text;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+    </script>
+</body>
+</html>

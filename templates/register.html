@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Inscription — InsureSmart AI{% endblock %}
+
+{% block layout %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="logo">
+            <h1>InsureSmart AI</h1>
+            <p>Système intelligent de gestion des contrats d'assurance</p>
+        </div>
+        <div class="accent-line"></div>
+
+        <div class="auth-tabs">
+            <a href="{{ url_for('auth.login') }}" class="auth-tab">Connexion</a>
+            <a href="{{ url_for('auth.register') }}" class="auth-tab active">Créer un compte</a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('auth.register') }}">
+            <div class="form-group">
+                <label for="cin">Numéro CIN</label>
+                <input type="text" id="cin" name="cin" class="form-control" placeholder="Ex: 12345678" required>
+            </div>
+            <div class="form-group">
+                <label for="full_name">Nom complet</label>
+                <input type="text" id="full_name" name="full_name" class="form-control" placeholder="Ex: Ahmed Ben Salem" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Adresse Email</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="exemple@mail.com" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="Minimum 6 caractères" required>
+            </div>
+            <div class="form-group">
+                <label for="password2">Confirmer le mot de passe</label>
+                <input type="password" id="password2" name="password2" class="form-control" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary">S'inscrire</button>
+        </form>
+
+        <div class="auth-footer">TEK-UP · InsureSmart AI · 2025–2026</div>
+    </div>
+</div>
+{% endblock %}

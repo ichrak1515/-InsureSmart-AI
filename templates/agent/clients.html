@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Gestion des clients — InsureSmart AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Gestion des clients</h1>
+    <p class="page-subtitle">Consultez, modifiez ou supprimez les clients enregistrés.</p>
+</div>
+<div class="divider"></div>
+
+<!-- Filters -->
+<div class="table-toolbar">
+    <form method="GET" action="{{ url_for('agent.clients') }}" style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; width:100%;">
+        <div class="form-group">
+            <label>Rechercher par ID</label>
+            <input type="text" name="search" class="form-control" placeholder="Ex: USR_001" value="{{ search or '' }}">
+        </div>
+        <div class="form-group">
+            <label>Canal</label>
+            <select name="channel" class="form-control">
+                <option value="">Tous</option>
+                {% for ch in channels %}
+                <option value="{{ ch }}" {% if channel == ch %}selected{% endif %}>{{ ch }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Statut</label>
+            <select name="status" class="form-control">
+                <option value="">Tous</option>
+                <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>Annulé</option>
+                <option value="active" {% if status == 'active' %}selected{% endif %}>Fidèle</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary btn-sm" style="width:auto;">🔍 Filtrer</button>
+        </div>
+        <div class="form-group" style="margin-left:auto;">
+            <a href="{{ url_for('agent.export_csv') }}" class="btn btn-outline btn-sm" style="width:auto;">📥 Exporter CSV</a>
+        </div>
+    </form>
+</div>
+
+<p class="table-count"><strong>{{ clients | length }}</strong> clients affichés</p>
+
+<!-- Table -->
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>ID Police</th>
+                <th>User ID</th>
+                <th>Emploi</th>
+                <th>Région</th>
+                <th>Revenu</th>
+                <th>Annulé</th>
+                <th>Risque</th>
+                <th>Bundle</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in clients[:300] %}
+            <tr>
+                <td>{{ c.police_id or c.get('police_id', '-') }}</td>
+                <td>{{ c.user_id or c.get('User_ID', '-') }}</td>
+                <td>{{ c.employment_status or c.get('Employment_Status', '-') }}</td>
+                <td>{{ regions_tn.get(c.region_code or c.get('Region_Code')) or c.region_code or c.get('Region_Code', '-') }}</td>
+                <td>{{ c.estimated_annual_income or c.get('Estimated_Annual_Income', '-') }}</td>
+                <td>
+                    {% set cancelled_val = c.policy_cancelled_post_purchase if c.policy_cancelled_post_purchase is defined else c.get('Policy_Cancelled_Post_Purchase', 0) %}
+                    {% if cancelled_val == 1 %}
+                    <span style="color:var(--danger); font-weight:600;">Oui</span>
+                    {% else %}
+                    <span style="color:var(--success);">Non</span>
+                    {% endif %}
+                </td>
+                <td>{{ "%.1f"|format((c.predicted_cancellation_risk or 0) * 100) }}%</td>
+                <td>{{ c.recommended_bundle or '-' }}</td>
+                <td>
+                    <a href="{{ url_for('agent.client_detail', user_id=c.user_id or c.get('User_ID')) }}" class="btn btn-outline btn-sm" style="padding: 2px 8px; font-size: 11px;">🔍 Voir Profil</a>
+                </td>
+            </tr>
+            {% endfor %}
+            {% if clients | length == 0 %}
+            <tr><td colspan="8" style="text-align:center; padding:40px; color:var(--text-muted);">Aucun client trouvé.</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+{% if has_db_data %}
+<div class="divider"></div>
+<div class="actions-grid">
+    <!-- Delete -->
+    <div class="card">
+        <div class="card-title">Supprimer un client</div>
+        <form method="POST" action="{{ url_for('agent.delete_client_route') }}">
+            <div class="form-group">
+                <label for="del_id">ID Police à supprimer</label>
+                <input type="number" name="police_id" id="del_id" class="form-control" min="1" required>
+            </div>
+            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Confirmer la suppression ?')">🗑 Supprimer</button>
+        </form>
+    </div>
+
+    <!-- Update -->
+    <div class="card">
+        <div class="card-title">Modifier le statut d'un client</div>
+        <form method="POST" action="{{ url_for('agent.update_client_route') }}">
+            <div class="form-group">
+                <label for="upd_id">ID Police à modifier</label>
+                <input type="number" name="police_id" id="upd_id" class="form-control" min="1" required>
+            </div>
+            <div class="form-group">
+                <label for="upd_ca">Annulé ?</label>
+                <select name="cancelled" id="upd_ca" class="form-control">
+                    <option value="0">Non</option>
+                    <option value="1">Oui</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="upd_risk">Risque prédit (0-1)</label>
+                <input type="number" name="risk" id="upd_risk" class="form-control" value="0.5" min="0" max="1" step="0.01">
+            </div>
+            <div class="form-group">
+                <label for="upd_bun">Bundle recommandé (0-9)</label>
+                <input type="number" name="bundle" id="upd_bun" class="form-control" value="0" min="0" max="9">
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">✏️ Mettre à jour</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

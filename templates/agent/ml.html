@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Performance ML — InsureSmart AI{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+        <h1 class="page-title">Performance ML</h1>
+        <p class="page-subtitle">Comparaison des algorithmes entraînés sur les deux tâches de classification.</p>
+    </div>
+    <form action="{{ url_for('agent.retrain_model_route') }}" method="POST">
+        <button type="submit" class="btn btn-primary btn-sm" onclick="this.innerHTML='🔄 Entraînement...'; this.style.opacity='0.7';">
+            🚀 Réentraîner le modèle
+        </button>
+    </form>
+</div>
+<div class="divider"></div>
+
+<!-- KPI Cards -->
+<div class="metrics-grid">
+    <div class="metric-card success">
+        <div class="metric-label">Meilleur modèle</div>
+        <div class="metric-value" style="font-size:20px;">Random Forest</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-label">F1-Score</div>
+        <div class="metric-value">0.691</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-label">ROC-AUC</div>
+        <div class="metric-value">0.894</div>
+    </div>
+    <div class="metric-card warning">
+        <div class="metric-label">Accuracy</div>
+        <div class="metric-value">83.5%</div>
+    </div>
+</div>
+
+<!-- Chart -->
+<div class="chart-card" style="margin-bottom: 28px;">
+    <h3>Comparaison des algorithmes — Prédiction d'annulation</h3>
+    <div class="chart-container" style="height: 340px;">
+        <canvas id="mlChart"></canvas>
+    </div>
+</div>
+
+<!-- Detail Table -->
+<div class="card">
+    <div class="card-title">Détail des scores</div>
+    <div class="table-container" style="border:none;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Modèle</th>
+                    <th>Accuracy</th>
+                    <th>F1-Score</th>
+                    <th>ROC-AUC</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in ml_data %}
+                <tr>
+                    <td style="font-weight:600; color:var(--text);">{{ m.name }}</td>
+                    <td>{{ m.accuracy }}</td>
+                    <td>{{ m.f1 }}</td>
+                    <td>{{ m.roc_auc }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const mlData = {{ ml_data | tojson }};
+    new Chart(document.getElementById('mlChart'), {
+        type: 'bar',
+        data: {
+            labels: mlData.map(d => d.name),
+            datasets: [
+                { label: 'Accuracy', data: mlData.map(d => d.accuracy), backgroundColor: '#1B3A6B', borderRadius: 4 },
+                { label: 'F1-Score', data: mlData.map(d => d.f1), backgroundColor: '#3B82F6', borderRadius: 4 },
+                { label: 'ROC-AUC', data: mlData.map(d => d.roc_auc), backgroundColor: '#93C5FD', borderRadius: 4 }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom', labels: { padding: 20, font: { size: 12 } } }
+            },
+            scales: {
+                x: { grid: { display: false } },
+                y: {
+                    grid: { color: 'rgba(51,65,85,0.3)' },
+                    min: 0, max: 1,
+                    ticks: { stepSize: 0.2 }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

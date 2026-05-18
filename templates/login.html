@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Connexion — InsureSmart AI{% endblock %}
+
+{% block layout %}
+<div class="auth-wrapper" id="auth-container">
+    <!-- Interactive AI Robot Agent -->
+    <!-- Interactive Fairy Robot Agent -->
+    <div class="fairy-robot" id="ai-robot">
+        <div class="robot-wings">
+            <div class="wing wing-l"></div>
+            <div class="wing wing-r"></div>
+        </div>
+        <div class="robot-head">
+            <div class="robot-face">
+                <div class="eye left-eye"><div class="pupil"></div></div>
+                <div class="eye right-eye"><div class="pupil"></div></div>
+            </div>
+        </div>
+        <div class="robot-torso"></div>
+        <div class="magic-glow"></div>
+    </div>
+
+    <div class="auth-card">
+        <div class="logo">
+            <h1>InsureSmart AI</h1>
+            <p>Système intelligent de gestion des contrats d'assurance</p>
+        </div>
+        <div class="accent-line"></div>
+
+        <!-- Registration is now agent-only -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+            <div class="form-group">
+                <label for="cin">Numéro CIN / Identifiant</label>
+                <input type="text" id="cin" name="cin" class="form-control" placeholder="Ex: 12345678" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Se connecter</button>
+        </form>
+
+        <div class="auth-footer">TEK-UP · InsureSmart AI · 2025–2026</div>
+    </div>
+</div>
+
+<script>
+    const robot = document.getElementById('ai-robot');
+    const container = document.getElementById('auth-container');
+    
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+    let robotX = mouseX;
+    let robotY = mouseY;
+
+    container.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        createSparkle(e.clientX, e.clientY);
+    });
+
+    function createSparkle(x, y) {
+        const sparkle = document.createElement('div');
+        sparkle.className = 'sparkle';
+        
+        // Randomize slightly
+        const offsetX = (Math.random() - 0.5) * 20;
+        const offsetY = (Math.random() - 0.5) * 20;
+        
+        sparkle.style.left = `${x + offsetX}px`;
+        sparkle.style.top = `${y + offsetY}px`;
+        
+        container.appendChild(sparkle);
+        
+        // Remove after animation
+        setTimeout(() => sparkle.remove(), 800);
+    }
+
+    function animate() {
+        // Fast follow for fairy
+        robotX += (mouseX - robotX) * 0.1;
+        robotY += (mouseY - robotY) * 0.1;
+        
+        robot.style.transform = `translate(${robotX - 15}px, ${robotY - 20}px)`;
+        
+        // Add sparkles periodically even if not moving
+        if (Math.random() > 0.8) {
+            createSparkle(robotX, robotY);
+        }
+
+        requestAnimationFrame(animate);
+    }
+    
+    animate();
+</script>
+{% endblock %}

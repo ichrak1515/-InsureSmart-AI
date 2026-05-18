@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}Gestion des sinistres — InsureSmart AI{% endblock %}
+
+{% block head %}
+<style>
+    :root {
+        --bg-main: #09090b;
+        --bg-card: #18181b;
+        --border-color: #27272a;
+        --text-primary: #fafafa;
+        --text-secondary: #a1a1aa;
+    }
+    .claims-container {
+        background: var(--bg-card);
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+        margin-top: 20px;
+    }
+    .modern-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+    .modern-table th {
+        text-align: left;
+        padding: 12px 16px;
+        background: #121212;
+        color: var(--text-secondary);
+        font-weight: 500;
+        font-size: 12px;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .modern-table tr {
+        border-bottom: 1px solid var(--border-color);
+        transition: background 0.2s;
+    }
+    .modern-table tr:hover {
+        background: #212121;
+    }
+    .modern-table td {
+        padding: 16px;
+        color: var(--text-primary);
+        vertical-align: middle;
+    }
+
+    /* Professional Status Pills */
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+    }
+    .status-success { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.2); }
+    .status-warning { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.2); }
+    .status-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.2); }
+    
+    .btn-action {
+        background: white;
+        color: black;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 12px;
+        cursor: pointer;
+        transition: opacity 0.2s;
+    }
+    .btn-action:hover { opacity: 0.8; }
+
+    .details-box {
+        background: #09090b;
+        padding: 24px;
+        border-radius: 8px;
+        margin: 8px;
+        border: 1px solid var(--border-color);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 32px;">
+    <h1 style="font-size: 28px; font-weight: 600; color: white;">Gestion des Sinistres</h1>
+    <p style="color: var(--text-secondary); font-size: 14px;">Surveillance et traitement des déclarations avec détection de fraude par IA.</p>
+</div>
+
+<div class="claims-container">
+    <table class="modern-table">
+        <thead>
+            <tr>
+                <th>Référence</th>
+                <th>Client</th>
+                <th>Catégorie</th>
+                <th>Preuve</th>
+                <th>Verdict IA</th>
+                <th>Risque Fraude</th>
+                <th>Statut</th>
+                <th style="text-align: right;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for claim in claims %}
+            <tr>
+                <td style="color: var(--text-secondary);">#{{ claim.id }}</td>
+                <td><div style="font-weight: 500;">{{ claim.user_id }}</div></td>
+                <td>
+                    <div style="font-size: 13px;">
+                        {% if claim.type == 'auto_accident' %}Accident Auto
+                        {% elif claim.type == 'auto_theft' %}Vol Véhicule
+                        {% else %}Assurance Habitation{% endif %}
+                    </div>
+                </td>
+                <td>
+                    {% if claim.photo %}
+                        <img src="{{ url_for('static', filename='uploads/claims/' + claim.photo.split('/')[-1]) }}" 
+                             style="width: 56px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border-color);">
+                    {% else %}
+                        <span style="color: var(--text-secondary); font-size: 12px;">Aucune preuve</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% set desc = claim.description or '' %}
+                    {% if '[IA]' in desc %}
+                        {% set verdict = desc.split('[IA] : ')[1] if '[IA] : ' in desc else '' %}
+                    {% else %}
+                        {% set verdict = '' %}
+                    {% endif %}
+                    
+                    {% if verdict %}
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">{{ verdict }}</div>
+                    {% endif %}
+                    <div style="font-weight: 600;">{{ claim.reimbursement or 0 }} DT</div>
+                </td>
+                <td>
+                    {% if claim.fraud_score and claim.fraud_score > 0.2 %}
+                        <button onclick="toggleDetails('details-{{ claim.id }}')" style="background:none; border:none; padding:0; cursor:pointer; display:flex; align-items:center; gap:6px;">
+                            <span class="status-pill {% if claim.fraud_score > 0.5 %}status-danger{% else %}status-warning{% endif %}">
+                                {{ "SUSPICION" if claim.fraud_score > 0.5 else "RISQUE" }}
+                            </span>
+                            <span style="color: var(--text-secondary); font-size: 10px;">▼</span>
+                        </button>
+                    {% else %}
+                        <span class="status-pill status-success">FIABLE</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="status-pill {% if 'Rembours' in claim.status %}status-success{% else %}status-warning{% endif %}">
+                        {{ claim.status }}
+                    </span>
+                </td>
+                <td style="text-align: right;">
+                    <form method="POST" action="{{ url_for('agent.claims') }}" style="display:inline-flex; gap:8px;">
+                        <input type="hidden" name="claim_id" value="{{ claim.id }}">
+                        <select name="status" style="background: #09090b; border: 1px solid var(--border-color); color: white; border-radius: 6px; padding: 4px 8px; font-size: 12px;">
+                            <option value="En cours d'analyse">Traiter</option>
+                            <option value="Validé">Approuver</option>
+                            <option value="Remboursé">Payé</option>
+                            <option value="Rejeté">Rejeter</option>
+                        </select>
+                        <button type="submit" class="btn-action">Valider</button>
+                    </form>
+                </td>
+            </tr>
+            <tr id="details-{{ claim.id }}" style="display:none;">
+                <td colspan="8" style="padding: 0; background: #0c0c0e;">
+                    <div class="details-box">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+                            <div>
+                                <h4 style="font-size: 11px; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 12px; letter-spacing: 0.05em;">Évaluation des Risques IA</h4>
+                                <div style="color: #f87171; font-size: 14px; font-weight: 500; border-left: 2px solid #ef4444; padding-left: 16px;">
+                                    {{ claim.fraud_reason or "Aucune anomalie numérique détectée. Intégrité des données vérifiée." }}
+                                </div>
+                            </div>
+                            <div>
+                                <h4 style="font-size: 11px; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 12px; letter-spacing: 0.05em;">Déclaration Client</h4>
+                                <p style="font-size: 13px; color: var(--text-primary); line-height: 1.5;">
+                                    "{{ claim.description }}"
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function toggleDetails(id) {
+        const row = document.getElementById(id);
+        if (row.style.display === 'none') {
+            row.style.display = 'table-row';
+        } else {
+            row.style.display = 'none';
+        }
+    }
+</script>
+
+<style>
+    .arrow-icon { display:inline-block; transition: transform 0.3s; color: inherit; }
+</style>
+{% endblock %}

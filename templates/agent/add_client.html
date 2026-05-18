@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+{% block title %}Ajouter un client — InsureSmart AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Ajouter un client</h1>
+    <p class="page-subtitle">Renseignez le profil complet — la prédiction et la sauvegarde sont automatiques.</p>
+</div>
+<div class="divider"></div>
+
+<style>
+    .accordion {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        margin-bottom: 16px;
+        overflow: hidden;
+    }
+    .accordion summary {
+        padding: 16px 20px;
+        font-weight: 600;
+        font-size: 15px;
+        color: var(--text);
+        cursor: pointer;
+        background: var(--bg-primary);
+        list-style: none;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .accordion summary::-webkit-details-marker { display: none; }
+    .accordion summary::after {
+        content: '▼';
+        font-size: 12px;
+        color: var(--text-muted);
+        transition: transform 0.2s;
+    }
+    .accordion[open] summary::after { transform: rotate(180deg); }
+    .accordion-content {
+        padding: 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        border-top: 1px solid var(--border);
+    }
+</style>
+
+<form method="POST" action="{{ url_for('agent.add_client') }}">
+    
+    <details class="accordion" open>
+        <summary>1. Identité & Foyer</summary>
+        <div class="accordion-content">
+            <div class="form-group">
+                <label for="uid">ID Client (CIN)</label>
+                <input type="text" name="uid" id="uid" class="form-control" placeholder="Ex: 12345678" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Mot de passe initial</label>
+                <input type="password" name="password" id="password" class="form-control" placeholder="Ex: InsureSmart123" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Numéro de téléphone</label>
+                <input type="tel" name="phone" id="phone" class="form-control" placeholder="Ex: +216 22 123 456" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Adresse Email</label>
+                <input type="email" name="email" id="email" class="form-control" placeholder="exemple@mail.com" required>
+            </div>
+            <div class="form-group">
+                <label for="emp">Statut d'emploi</label>
+                <select name="emp" id="emp" class="form-control">
+                    <option value="Employed">Employé</option>
+                    <option value="Self_Employed">Indépendant</option>
+                    <option value="Unemployed">Sans emploi</option>
+                    <option value="Retired">Retraité</option>
+                    <option value="Student">Étudiant</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="inc">Revenu annuel ($)</label>
+                <input type="number" name="inc" id="inc" class="form-control" value="40000" min="10000" max="500000" step="5000">
+            </div>
+            <div class="form-group">
+                <label for="reg">Région (Gouvernorat)</label>
+                <select name="reg" id="reg" class="form-control">
+                    <option value="R1">Tunis</option>
+                    <option value="R2">Sousse</option>
+                    <option value="R3">Sfax</option>
+                    <option value="R4">Bizerte</option>
+                    <option value="R5">Nabeul</option>
+                    <option value="R6">Monastir</option>
+                    <option value="R7">Kairouan</option>
+                    <option value="R8">Gabès</option>
+                    <option value="R9">Gafsa</option>
+                    <option value="R10">Ariana / Autres</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="ad">Dépendants adultes</label>
+                <input type="number" name="ad" id="ad" class="form-control" value="0" min="0" max="5">
+            </div>
+            <div class="form-group">
+                <label for="ch_dep">Dépendants enfants</label>
+                <input type="number" name="ch_dep" id="ch_dep" class="form-control" value="0" min="0" max="5">
+            </div>
+            <div class="form-group">
+                <label for="inf">Dépendants nourrissons</label>
+                <input type="number" name="inf" id="inf" class="form-control" value="0" min="0" max="3">
+            </div>
+        </div>
+    </details>
+
+    <details class="accordion">
+        <summary>2. Modalités du Contrat</summary>
+        <div class="accordion-content">
+            <div class="form-group">
+                <label for="chan">Canal d'acquisition</label>
+                <select name="chan" id="chan" class="form-control">
+                    <option value="Direct">Direct</option>
+                    <option value="Broker">Broker</option>
+                    <option value="Aggregator_Site">Aggregator Site</option>
+                    <option value="Affiliate_Group">Affiliate Group</option>
+                    <option value="Online">Online</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="ded">Franchise</label>
+                <select name="ded" id="ded" class="form-control">
+                    <option value="Tier_1_High">Tier 1 — Haute</option>
+                    <option value="Tier_2_Medium">Tier 2 — Moyenne</option>
+                    <option value="Tier_3_Low">Tier 3 — Basse</option>
+                    <option value="Tier_4_Zero_Ded">Tier 4 — Zéro</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="pay">Fréquence paiement</label>
+                <select name="pay" id="pay" class="form-control">
+                    <option value="Monthly">Mensuel</option>
+                    <option value="Quarterly">Trimestriel</option>
+                    <option value="Semi_Annual">Semestriel</option>
+                    <option value="Annual">Annuel</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="brk">Type courtier</label>
+                <select name="brk" id="brk" class="form-control">
+                    <option value="Independent">Indépendant</option>
+                    <option value="Captive">Captif</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="mon">Mois de début</label>
+                <select name="mon" id="mon" class="form-control">
+                    {% for m in ['January','February','March','April','May','June','July','August','September','October','November','December'] %}
+                    <option value="{{ m }}">{{ m }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="dq">Jours depuis devis</label>
+                <input type="number" name="dq" id="dq" class="form-control" value="15" min="0" max="365">
+            </div>
+            <div class="form-group">
+                <label for="ca">Contrat annulé post-achat ?</label>
+                <select name="ca" id="ca" class="form-control">
+                    <option value="0">Non</option>
+                    <option value="1">Oui</option>
+                </select>
+            </div>
+        </div>
+    </details>
+
+    <details class="accordion">
+        <summary>3. Historique & Souscription</summary>
+        <div class="accordion-content">
+            <div class="form-group">
+                <label for="ex">Client existant</label>
+                <select name="ex" id="ex" class="form-control">
+                    <option value="0">Non</option>
+                    <option value="1">Oui</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="pd">Durée police précédente (mois)</label>
+                <input type="number" name="pd" id="pd" class="form-control" value="0" min="0" max="120">
+            </div>
+            <div class="form-group">
+                <label for="pc">Sinistres antérieurs</label>
+                <input type="number" name="pc" id="pc" class="form-control" value="0" min="0" max="20">
+            </div>
+            <div class="form-group">
+                <label for="ync">Années sans sinistre</label>
+                <input type="number" name="ync" id="ync" class="form-control" value="3" min="0" max="30">
+            </div>
+            <div class="form-group">
+                <label for="am">Amendements (Avenants)</label>
+                <input type="number" name="am" id="am" class="form-control" value="0" min="0" max="10">
+            </div>
+            <div class="form-group">
+                <label for="ve">Véhicules couverts</label>
+                <input type="number" name="ve" id="ve" class="form-control" value="1" min="1" max="10">
+            </div>
+            <div class="form-group">
+                <label for="ri">Riders (Options) demandés</label>
+                <input type="number" name="ri" id="ri" class="form-control" value="0" min="0" max="10">
+            </div>
+            <div class="form-group">
+                <label for="un">Jours de traitement (Underwriting)</label>
+                <input type="number" name="un" id="un" class="form-control" value="5" min="0" max="90">
+            </div>
+        </div>
+    </details>
+
+    <div style="margin-top: 24px; max-width: 320px;">
+        <button type="submit" class="btn btn-primary">💾 Enregistrer et prédire</button>
+    </div>
+</form>
+
+{% if result %}
+<div class="divider"></div>
+
+{% if result.saved %}
+<div class="alert alert-success">Client <strong>{{ result.uid }}</strong> enregistré avec succès dans le Data Warehouse.</div>
+{% else %}
+<div class="alert alert-warning">Prédiction effectuée — sauvegarde SQL non disponible.</div>
+{% endif %}
+
+<div class="results-grid">
+    <div>
+        {% if result.pred == 1 %}
+        <div class="badge badge-danger">Risque élevé · {{ "%.1f"|format(result.prob * 100) }}%</div>
+        {% else %}
+        <div class="badge badge-success">Profil stable · {{ "%.1f"|format(result.prob * 100) }}%</div>
+        {% endif %}
+
+        <div class="badge badge-info" style="margin-top:12px;">
+            <strong>{{ result.bundle_name }}</strong>
+            <small>{{ result.bundle_desc }}</small>
+        </div>
+
+        {% if result.factors %}
+        <div class="risk-factors" style="margin-top:16px;">
+            <h4 style="font-size:13px; font-weight:600; color:var(--text); margin-bottom:8px;">Facteurs de risque</h4>
+            {% for f in result.factors %}
+            <div class="risk-factor">⚠ {{ f }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    <div class="gauge-container">
+        <canvas id="gaugeChart" width="280" height="200"></canvas>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if result %}
+<script>
+    const prob = {{ result.prob }};
+    const ctx = document.getElementById('gaugeChart').getContext('2d');
+    const color = prob > 0.5 ? '#EF4444' : '#10B981';
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            datasets: [{
+                data: [prob * 100, 100 - prob * 100],
+                backgroundColor: [color, 'rgba(51,65,85,0.3)'],
+                borderWidth: 0, circumference: 180, rotation: 270
+            }]
+        },
+        options: {
+            responsive: false, cutout: '75%',
+            plugins: { legend: { display: false }, tooltip: { enabled: false } }
+        },
+        plugins: [{
+            id: 'gaugeText',
+            afterDraw(chart) {
+                const { ctx, chartArea: { left, right, top, bottom } } = chart;
+                const cx = (left + right) / 2, cy = bottom - 20;
+                ctx.save();
+                ctx.font = 'bold 28px Inter'; ctx.fillStyle = color; ctx.textAlign = 'center';
+                ctx.fillText((prob * 100).toFixed(1) + '%', cx, cy - 10);
+                ctx.font = '12px Inter'; ctx.fillStyle = '#94A3B8';
+                ctx.fillText('Risque de résiliation', cx, cy + 12);
+                ctx.restore();
+            }
+        }]
+    });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,399 @@
+{% extends "base.html" %}
+
+{% block title %}InsureSmart AI - L'Assurance Intelligente{% endblock %}
+
+{% block sidebar %}{% endblock %}
+
+
+{% block head %}
+<style>
+    /* Remove sidebar margin and main padding for full-width landing */
+    .main-content {
+        margin-left: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        overflow-x: hidden;
+    }
+    
+    .app-layout {
+        display: block !important; /* Disable flex to prevent sidebar space issues */
+    }
+
+    /* Pro Hero Section */
+    .hero-section {
+        height: 100vh !important;
+        border-radius: 0 !important;
+        margin-bottom: 0 !important;
+        display: flex;
+        align-items: center;
+        background-attachment: fixed;
+        background-position: center right !important; /* Move image focal point to the right */
+        background-size: cover !important;
+    }
+
+    .landing-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 100px 40px;
+    }
+    
+    /* Animations */
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes fadeInRight {
+        from { opacity: 0; transform: translateX(-40px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    .hero-content {
+        animation: fadeInRight 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+        padding-left: 12% !important;
+    }
+
+    /* Cuter & Bigger Robot Experience */
+    .robot-experience-section {
+        padding: 100px 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 60vh;
+        position: relative;
+    }
+
+    .robot-character-large {
+        width: 250px;
+        height: 300px;
+        position: relative;
+        cursor: pointer;
+        transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        perspective: 1000px;
+    }
+
+    .robot-character-large:hover {
+        transform: scale(1.05) rotateY(10deg);
+    }
+
+    .robot-head-large {
+        width: 150px;
+        height: 130px;
+        background: linear-gradient(135deg, #4fd1c5 0%, #3B82F6 100%);
+        border-radius: 40px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 10;
+        border: 4px solid rgba(255,255,255,0.3);
+        box-shadow: 0 0 40px rgba(59, 130, 246, 0.4);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        animation: headBob 4s ease-in-out infinite;
+    }
+
+    @keyframes headBob {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-10px) rotate(2deg); }
+    }
+
+    .robot-antenna {
+        position: absolute;
+        top: -30px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 6px;
+        height: 35px;
+        background: rgba(255,255,255,0.4);
+    }
+
+    .antenna-tip {
+        position: absolute;
+        top: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 20px;
+        height: 20px;
+        background: #4fd1c5;
+        border-radius: 50%;
+        box-shadow: 0 0 20px #4fd1c5;
+        animation: pulseGlow 1.5s infinite;
+    }
+
+    @keyframes pulseGlow {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.3); opacity: 0.6; }
+    }
+
+    .robot-face-screen {
+        width: 110px;
+        height: 70px;
+        background: #0f172a;
+        margin: 0 auto;
+        border-radius: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .robot-eyes-large {
+        display: flex;
+        justify-content: space-around;
+    }
+
+    .robot-eye-large {
+        width: 20px;
+        height: 20px;
+        background: #4fd1c5;
+        border-radius: 50%;
+        box-shadow: 0 0 15px #4fd1c5;
+        animation: eyePulse 2s infinite;
+    }
+
+    @keyframes eyePulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+
+    .robot-mouth-large {
+        width: 40px;
+        height: 6px;
+        background: #4fd1c5;
+        margin: 0 auto;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #4fd1c5;
+    }
+
+    .robot-body-large {
+        width: 180px;
+        height: 140px;
+        background: rgba(30, 41, 59, 0.9);
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255,255,255,0.1);
+        border-radius: 50px;
+        margin: -20px auto 0;
+        position: relative;
+    }
+
+    .robot-arm {
+        position: absolute;
+        width: 40px;
+        height: 80px;
+        background: rgba(255,255,255,0.05);
+        border: 2px solid rgba(255,255,255,0.1);
+        border-radius: 20px;
+        top: 20px;
+    }
+
+    .arm-left { left: -30px; transform-origin: top center; animation: wave 3s ease-in-out infinite; }
+    .arm-right { right: -30px; transform-origin: top center; }
+
+    @keyframes wave {
+        0%, 100% { transform: rotate(10deg); }
+        50% { transform: rotate(30deg); }
+    }
+
+    .speech-bubble-large {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 40px;
+        border-radius: 40px;
+        max-width: 600px;
+        color: white;
+        text-align: center;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        margin-top: 40px;
+        position: relative;
+        animation: bubbleSlideUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @keyframes bubbleSlideUp {
+        from { opacity: 0; transform: translateY(30px) scale(0.9); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .bubble-title {
+        font-size: 24px;
+        font-weight: 800;
+        margin-bottom: 16px;
+        background: linear-gradient(to right, #fff, #4fd1c5);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .bubble-text {
+        font-size: 18px;
+        color: var(--text-secondary);
+        line-height: 1.6;
+    }
+
+    /* Hide the old small robot guide */
+    .robot-guide-container { display: none !important; }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section" style="background: url('/static/images/insuresmart_landing_hero.png') no-repeat center center/cover; position: relative; overflow: hidden;">
+    <div style="position: absolute; top:0; left:0; right:0; bottom:0; background: linear-gradient(90deg, rgba(10,14,23,0.95) 0%, rgba(10,14,23,0.3) 100%);"></div>
+    
+    <div class="hero-content" style="position: relative; padding: 0 10%; max-width: 900px; z-index: 2;">
+        <h1 style="font-size: 5rem; font-weight: 800; line-height: 1.1; margin-bottom: 24px; background: linear-gradient(to right, #fff, #4fd1c5); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            L'Assurance, <br>Propulsée par l'IA.
+        </h1>
+        <p style="font-size: 1.5rem; color: var(--text-secondary); margin-bottom: 48px; max-width: 600px;">
+            Analyse d'accidents par Deep Learning, détection de fraude en temps réel et support par agent conversationnel intelligent. Bienvenue dans le futur de la protection.
+        </p>
+        <div style="display: flex; gap: 24px;">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary" style="padding: 20px 40px; font-size: 1.2rem; border-radius: 50px;">Démarrer l'Expérience</a>
+            <a href="#features" class="btn btn-secondary" style="padding: 20px 40px; font-size: 1.2rem; border-radius: 50px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white;">Découvrir les Modules</a>
+        </div>
+    </div>
+    
+    <!-- Subtle Scroll Indicator -->
+    <div style="position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); animation: bounce 2s infinite; z-index: 2; opacity: 0.6;">
+        <div style="width: 2px; height: 60px; background: linear-gradient(to bottom, var(--primary), transparent);"></div>
+    </div>
+</div>
+
+<!-- Robot Guide Component -->
+    <!-- Large Interactive Robot Experience -->
+    <section class="robot-experience-section" id="robot-experience">
+        <div class="robot-character-large" id="large-robot">
+            <div class="robot-head-large">
+                <div class="robot-antenna"></div>
+                <div class="antenna-tip"></div>
+                <div class="robot-eyes-large">
+                    <div class="robot-eye-large"></div>
+                    <div class="robot-eye-large"></div>
+                </div>
+                <div class="robot-mouth-large"></div>
+            </div>
+            <div class="robot-body-large">
+                <div class="robot-arm arm-left"></div>
+                <div class="robot-arm arm-right"></div>
+            </div>
+        </div>
+        <div class="speech-bubble-large" id="large-bubble" style="opacity:0; visibility:hidden;">
+            <div class="bubble-title">Pourquoi choisir InsureSmart AI ?</div>
+            <div class="bubble-text">
+                <ul style="list-style:none; padding:0; margin:0;">
+                    <li>⚡ Traitement des sinistres en <strong>2 secondes</strong></li>
+                    <li>🛡️ Détection anti‑fraude avec <strong>99 % de précision</strong></li>
+                    <li>🤖 Assistant IA disponible 24/7 pour vous guider</li>
+                    <li>📊 Analyses approfondies et recommandations personnalisées</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+<div class="landing-container">
+
+<!-- Features Section -->
+<div id="features" class="grid-3" style="margin-bottom: 80px;">
+    <div class="glass-card" style="text-align: center; padding: 40px;">
+        <div style="font-size: 3rem; margin-bottom: 20px;">📸</div>
+        <h3>Deep Learning Vision</h3>
+        <p style="color: var(--text-muted);">Analyse instantanée des photos d'accidents pour déterminer la responsabilité et le coût des réparations.</p>
+    </div>
+    <div class="glass-card" style="text-align: center; padding: 40px;">
+        <div style="font-size: 3rem; margin-bottom: 20px;">🕵️‍♂️</div>
+        <h3>IA Anti-Fraude</h3>
+        <p style="color: var(--text-muted);">Algorithmes de détection de patterns suspects pour protéger vos fonds contre les fausses déclarations.</p>
+    </div>
+    <div class="glass-card" style="text-align: center; padding: 40px;">
+        <div style="font-size: 3rem; margin-bottom: 20px;">🤖</div>
+        <h3>Assistant NLP</h3>
+        <p style="color: var(--text-muted);">Un support client intelligent disponible 24/7 pour répondre à toutes les questions sur les contrats.</p>
+    </div>
+</div>
+
+<!-- Stats Counter -->
+<div class="glass-container" style="padding: 60px; margin-bottom: 80px; text-align: center;">
+    <h2 style="margin-bottom: 40px;">La Puissance des Chiffres</h2>
+    <div style="display: flex; justify-content: space-around;">
+        <div>
+            <div style="font-size: 3.5rem; font-weight: 800; color: var(--primary);">99.2%</div>
+            <div style="color: var(--text-muted);">Précision IA Vision</div>
+        </div>
+        <div>
+            <div style="font-size: 3.5rem; font-weight: 800; color: var(--warning);">-45%</div>
+            <div style="color: var(--text-muted);">Taux de Fraude</div>
+        </div>
+        <div>
+            <div style="font-size: 3.5rem; font-weight: 800; color: var(--success);">2s</div>
+            <div style="color: var(--text-muted);">Temps de Traitement</div>
+        </div>
+    </div>
+</div> <!-- End landing-container -->
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const featureTitle = document.getElementById('feature-title');
+        const featureDesc = document.getElementById('feature-description');
+        const robotMouth = document.getElementById('main-robot-mouth');
+        const dots = document.querySelectorAll('.dot');
+
+        const features = [
+            { title: "📸 Deep Learning Vision", desc: "Analyse instantanée des photos d'accidents pour déterminer la responsabilité et le coût des réparations en quelques secondes." },
+            { title: "🕵️‍♂️ IA Anti-Fraude", desc: "Algorithmes de détection de patterns suspects pour protéger vos fonds contre les fausses déclarations de manière proactive." },
+            { title: "🤖 Assistant NLP 24/7", desc: "Un support client intelligent disponible à tout moment pour répondre à vos questions et vous guider dans vos démarches." }
+        ];
+
+        let currentIndex = 0;
+        function updateFeature(index) {
+            robotMouth.style.animation = "talking 0.2s infinite";
+            featureTitle.style.opacity = 0;
+            featureDesc.style.opacity = 0;
+            setTimeout(() => {
+                featureTitle.innerText = features[index].title;
+                featureDesc.innerText = features[index].desc;
+                featureTitle.style.opacity = 1;
+                featureDesc.style.opacity = 1;
+                dots.forEach((dot,i)=>{ dot.style.background = i===index ? 'var(--accent)' : 'rgba(255,255,255,0.2)'; });
+                setTimeout(() => { robotMouth.style.animation = "none"; }, 3000);
+            }, 400);
+        }
+
+        setInterval(() => {
+            currentIndex = (currentIndex + 1) % features.length;
+            updateFeature(currentIndex);
+        }, 8000);
+        setTimeout(() => updateFeature(0), 1000);
+        featureTitle.style.transition = 'opacity 0.4s ease';
+        featureDesc.style.transition = 'opacity 0.4s ease';
+
+        // Scroll-triggered bubble for robot
+        const robotSection = document.getElementById('robot-experience');
+        const bubble = document.getElementById('large-bubble');
+        function checkRobotVisibility() {
+            if (!robotSection || !bubble) return;
+            const rect = robotSection.getBoundingClientRect();
+            const inView = rect.top < window.innerHeight && rect.bottom > 0;
+            if (inView) {
+                bubble.style.opacity = '1';
+                bubble.style.visibility = 'visible';
+            } else {
+                bubble.style.opacity = '0';
+                bubble.style.visibility = 'hidden';
+            }
+        }
+        window.addEventListener('scroll', checkRobotVisibility);
+        checkRobotVisibility();
+    });
+</script>
+<style>
+    @keyframes bounce {
+        0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+        40% { transform: translateX(-50%) translateY(-10px); }
+        60% { transform: translateX(-50%) translateY(-5px); }
+    }
+</style>
+{% endblock %}
+{% endblock %}

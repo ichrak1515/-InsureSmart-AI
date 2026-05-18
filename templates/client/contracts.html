@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Mes Contrats — InsureSmart AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Mes Contrats</h1>
+    <p class="page-subtitle">Gérez vos contrats actifs et vos options de couverture.</p>
+</div>
+
+<div class="metrics-grid">
+    <div class="metric-card success">
+        <div class="metric-label">Contrats Actifs</div>
+        <div class="metric-value">{{ contracts|length }}</div>
+    </div>
+</div>
+
+{% if contracts %}
+    {% for contract in contracts %}
+    <div class="card" style="margin-bottom: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+            <div>
+                <h2 style="font-size: 18px; color: var(--text);">Assurance — {{ contract.bundle_name }}</h2>
+                <p style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">Numéro de police : POL-{{ contract.id }}</p>
+            </div>
+            <span class="badge badge-success" style="padding: 6px 12px; margin: 0; font-size: 12px;">Actif</span>
+        </div>
+        
+        <div class="divider"></div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 14px;">
+            <div>
+                <strong style="color: var(--text-secondary); display: block; font-size: 12px; text-transform: uppercase;">Détails de couverture</strong>
+                <p style="margin-top: 8px; color: var(--text);">{{ contract.bundle_desc }}</p>
+            </div>
+            <div>
+                <strong style="color: var(--text-secondary); display: block; font-size: 12px; text-transform: uppercase;">Évaluation du risque lors de la souscription</strong>
+                <p style="margin-top: 8px; color: var(--text);">{{ (contract.risk * 100)|round(1) }}% (Modèle IA)</p>
+            </div>
+        </div>
+        
+        <div style="margin-top: 24px; display: flex; gap: 12px;">
+            <button class="btn btn-outline btn-sm" onclick="showToast('La modification des contrats nécessite une validation par un agent.')">Modifier le contrat</button>
+            <a href="{{ url_for('download_contract', id=contract.id) }}" class="btn btn-outline btn-sm">📄 Télécharger l'attestation (PDF)</a>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card" style="text-align: center; padding: 40px;">
+        <h3 style="color: var(--text);">Aucun contrat actif</h3>
+        <p style="color: var(--text-secondary); margin-top: 8px;">Vous n'avez pas encore souscrit à une offre.</p>
+        <a href="{{ url_for('client.analyse') }}" class="btn btn-primary" style="margin-top: 16px; display: inline-block;">Lancer une analyse</a>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showToast(message) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = 'alert alert-info';
+    alertDiv.style.position = 'fixed';
+    alertDiv.style.bottom = '20px';
+    alertDiv.style.right = '20px';
+    alertDiv.style.zIndex = '9999';
+    alertDiv.style.boxShadow = 'var(--shadow-hover)';
+    alertDiv.innerHTML = 'ℹ️ ' + message;
+    document.body.appendChild(alertDiv);
+    
+    setTimeout(() => {
+        alertDiv.style.opacity = '0';
+        alertDiv.style.transform = 'translateY(10px)';
+        alertDiv.style.transition = 'all 0.3s ease-out';
+        setTimeout(() => alertDiv.remove(), 300);
+    }, 3000);
+}
+</script>
+{% endblock %}

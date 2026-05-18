@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Profil Client — {{ profile.user_id }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div style="display: flex; align-items: center; gap: 16px;">
+        <a href="{{ url_for('agent.clients') }}" class="btn btn-outline btn-sm" style="width: auto;">← Retour</a>
+        <h1 class="page-title">Profil Client : {{ profile.user_id }}</h1>
+    </div>
+</div>
+<div class="divider"></div>
+
+<div class="results-grid" style="grid-template-columns: 1fr 2fr; gap: 24px;">
+    <!-- Column 1: Personal Info -->
+    <div class="card" style="height: fit-content;">
+        <h3 style="margin-bottom: 20px; font-size: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">Informations Personnelles</h3>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div><label style="color: var(--text-muted); font-size: 12px;">Emploi</label><div style="font-weight: 500;">{{ profile.employment_status }}</div></div>
+            <div><label style="color: var(--text-muted); font-size: 12px;">Revenu Annuel</label><div style="font-weight: 500;">{{ "{:,}".format(profile.estimated_annual_income) }} $</div></div>
+            <div><label style="color: var(--text-muted); font-size: 12px;">Région</label><div style="font-weight: 500;">{{ profile.region_code }}</div></div>
+            <div><label style="color: var(--text-muted); font-size: 12px;">Dépendants</label><div style="font-weight: 500;">Adulte: {{ profile.adult_dependents }} | Enfant: {{ profile.child_dependents }}</div></div>
+            <div><label style="color: var(--text-muted); font-size: 12px;">Client Existant</label><div style="font-weight: 500;">{{ 'Oui' if profile.existing_policyholder else 'Non' }}</div></div>
+        </div>
+    </div>
+
+    <!-- Column 2: History (Contracts, Claims, Bills) -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        
+        <!-- Contracts -->
+        <div class="card">
+            <h3 style="margin-bottom: 16px; font-size: 16px;">Historique des Contrats</h3>
+            <div class="table-container">
+                <table style="font-size: 13px;">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Offre (Bundle)</th>
+                            <th>Annulé</th>
+                            <th>Risque Churn</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in contracts %}
+                        <tr>
+                            <td>{{ c.id }}</td>
+                            <td><strong>{{ c.bundle_name }}</strong></td>
+                            <td>{{ 'Oui' if c.cancelled else 'Non' }}</td>
+                            <td>
+                                <span class="badge {{ 'badge-danger' if c.risk > 0.5 else 'badge-success' }}">
+                                    {{ "%.1f"|format(c.risk * 100) }}%
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Claims -->
+        <div class="card">
+            <h3 style="margin-bottom: 16px; font-size: 16px;">Sinistres Déclarés</h3>
+            <div class="table-container">
+                <table style="font-size: 13px;">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cl in claims %}
+                        <tr>
+                            <td>{{ cl.type }}</td>
+                            <td>{{ cl.date }}</td>
+                            <td><span class="badge {{ 'badge-success' if 'Rembours' in cl.status else 'badge-warning' }}">{{ cl.status }}</span></td>
+                        </tr>
+                        {% endfor %}
+                        {% if not claims %}
+                        <tr><td colspan="3" style="text-align: center; color: var(--text-muted);">Aucun sinistre.</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Billing -->
+        <div class="card">
+            <h3 style="margin-bottom: 16px; font-size: 16px;">Historique de Facturation</h3>
+            <div class="table-container">
+                <table style="font-size: 13px;">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Date</th>
+                            <th>Montant</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in bills %}
+                        <tr>
+                            <td>{{ b.id }}</td>
+                            <td>{{ b.date }}</td>
+                            <td>{{ b.amount }} $</td>
+                            <td>{{ b.status }}</td>
+                        </tr>
+                        {% endfor %}
+                        {% if not bills %}
+                        <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Aucune facture.</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

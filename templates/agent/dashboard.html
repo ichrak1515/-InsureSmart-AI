@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord — InsureSmart AI{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+        <h1 class="page-title">Tableau de bord Agent</h1>
+        <p class="page-subtitle">Aperçu global de la performance et gestion des risques.</p>
+    </div>
+    <form action="{{ url_for('agent.check_expirations') }}" method="POST">
+        <button type="submit" class="btn btn-outline btn-sm">
+            🔔 Vérifier expirations (SMS)
+        </button>
+    </form>
+</div>
+<div class="divider"></div>
+
+<!-- Live Database KPIs -->
+<h2 style="font-size: 16px; margin-bottom: 16px; color: var(--text);">Statistiques Live (Base de données)</h2>
+<div class="metrics-grid" style="margin-bottom: 32px;">
+    <div class="metric-card info">
+        <div class="metric-label">Clients Inscrits (DB)</div>
+        <div class="metric-value" id="total-clients-val">{{ "{:,}".format(kpis.clients) }}</div>
+    </div>
+    <div class="metric-card warning">
+        <div class="metric-label">Sinistres en Attente</div>
+        <div class="metric-value" id="active-claims-val">{{ kpis.pending_claims }}</div>
+        {% if kpis.pending_claims > 0 %}
+        <a href="{{ url_for('agent.claims') }}" style="font-size: 12px; color: var(--warning); margin-top: 8px; display: inline-block;">Traiter les sinistres →</a>
+        {% endif %}
+    </div>
+    <div class="metric-card danger">
+        <div class="metric-label">Risque Moyen (IA Live)</div>
+        <div class="metric-value" id="avg-risk-val">{{ kpis.avg_risk }}%</div>
+        <small style="font-size: 11px; opacity: 0.8;">Score de churn moyen du portfolio</small>
+    </div>
+</div>
+
+<h2 style="font-size: 16px; margin-bottom: 16px; color: var(--text);">Analyses Prédictives (Historique Modèles ML)</h2>
+<!-- Historical KPI Cards -->
+<div class="metrics-grid">
+    <div class="metric-card">
+        <div class="metric-label">Total polices</div>
+        <div class="metric-value">{{ "{:,}".format(stats.total) }}</div>
+    </div>
+    <div class="metric-card danger">
+        <div class="metric-label">Résiliations</div>
+        <div class="metric-value">{{ "{:,}".format(stats.cancelled) }}</div>
+    </div>
+    <div class="metric-card warning">
+        <div class="metric-label">Taux résiliation</div>
+        <div class="metric-value">{{ "%.1f"|format(stats.taux) }}%</div>
+    </div>
+    <div class="metric-card success">
+        <div class="metric-label">Revenu moyen</div>
+        <div class="metric-value">${{ "{:,.0f}".format(stats.avg_income) }}</div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="charts-grid">
+    <div class="chart-card">
+        <h3>Résiliation par canal d'acquisition</h3>
+        <div class="chart-container">
+            <canvas id="channelChart"></canvas>
+        </div>
+    </div>
+    <div class="chart-card">
+        <h3>Résiliation par statut d'emploi</h3>
+        <div class="chart-container">
+            <canvas id="employmentChart"></canvas>
+        </div>
+    </div>
+    <div class="chart-card">
+        <h3>Évolution mensuelle des résiliations</h3>
+        <div class="chart-container">
+            <canvas id="monthlyChart"></canvas>
+        </div>
+    </div>
+    <div class="chart-card">
+        <h3>Distribution des bundles</h3>
+        <div class="chart-container">
+            <canvas id="bundleChart"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const chartColors = ['#1B3A6B','#2563EB','#3B82F6','#60A5FA','#93C5FD','#5B9BD5','#9DC3E6','#4A86BE','#7BAFD4','#BFDBFE'];
+    const gridColor = getComputedStyle(document.documentElement).getPropertyValue('--border').trim() || 'rgba(51,65,85,0.3)';
+    const textColor = getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim() || '#94A3B8';
+    const defaults = Chart.defaults;
+    defaults.color = textColor;
+    defaults.font.family = 'Inter';
+
+    // Dynamic Data Fetching
+    async function updateDashboard() {
+        try {
+            const response = await fetch('/agent/api/stats');
+            const data = await response.json();
+            
+            document.getElementById('total-clients-val').innerText = data.total_clients;
+            document.getElementById('active-claims-val').innerText = data.active_claims;
+            document.getElementById('avg-risk-val').innerText = (data.avg_risk * 100).toFixed(1) + '%';
+            
+            // Update Bundle Chart with real data
+            bundleChartObj.data.datasets[0].data = data.bundle_counts;
+            bundleChartObj.update();
+            
+            // Update Monthly Chart with real risk trend
+            monthlyChartObj.data.datasets[0].data = data.churn_data;
+            monthlyChartObj.update();
+        } catch(e) { console.error("Update failed", e); }
+    }
+
+    // 1) Channel Chart
+    const channelData = {{ charts.channel | tojson }};
+    new Chart(document.getElementById('channelChart'), {
+        type: 'bar',
+        data: {
+            labels: channelData.map(d => d.label),
+            datasets: [{
+                data: channelData.map(d => d.value),
+                backgroundColor: channelData.map((_, i) => chartColors[i % chartColors.length]),
+                borderRadius: 6,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+                y: { grid: { color: gridColor }, ticks: { callback: v => v + '%' } }
+            }
+        }
+    });
+
+    // 2) Employment Chart
+    const empData = {{ charts.employment | tojson }};
+    new Chart(document.getElementById('employmentChart'), {
+        type: 'bar',
+        data: {
+            labels: empData.map(d => d.label),
+            datasets: [{
+                data: empData.map(d => d.value),
+                backgroundColor: empData.map((_, i) => chartColors[i % chartColors.length]),
+                borderRadius: 6,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+                y: { grid: { color: gridColor }, ticks: { callback: v => v + '%' } }
+            }
+        }
+    });
+
+    // 3) Monthly Trend
+    const monthlyChartObj = new Chart(document.getElementById('monthlyChart'), {
+        type: 'line',
+        data: {
+            labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+            datasets: [{
+                label: 'Risque de churn',
+                data: [0.22, 0.19, 0.25, 0.21, 0.18, 0.20],
+                borderColor: '#3B82F6',
+                backgroundColor: 'rgba(59,130,246,0.1)',
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { ticks: { callback: v => (v * 100).toFixed(0) + '%' } }
+            }
+        }
+    });
+
+    // 4) Bundle Distribution
+    const bundleChartObj = new Chart(document.getElementById('bundleChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Essentiel', 'Confort', 'Premium'],
+            datasets: [{
+                data: [0, 0, 0],
+                backgroundColor: ['#00b894', '#0984e3', '#6c5ce7'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            cutout: '55%',
+            plugins: { legend: { position: 'right' } }
+        }
+    });
+
+    updateDashboard();
+</script>
+{% endblock %}

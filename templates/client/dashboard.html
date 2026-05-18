@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Mon espace — InsureSmart AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Bonjour, {{ session.full_name }}</h1>
+    <p class="page-subtitle">Bienvenue sur votre espace personnel InsureSmart AI.</p>
+</div>
+<div class="divider"></div>
+
+<!-- KPI Cards -->
+<div class="metrics-grid">
+    <div class="metric-card success">
+        <div class="metric-label">Statut</div>
+        <div class="metric-value">Client actif</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-label">Taux de fidélité</div>
+        <div class="metric-value">72.3%</div>
+    </div>
+    <div class="metric-card warning">
+        <div class="metric-label">Bundles disponibles</div>
+        <div class="metric-value">10</div>
+    </div>
+</div>
+
+<!-- How It Works -->
+<div class="welcome-card">
+    <div class="card-title">Comment ça marche</div>
+    <p>
+        Rendez-vous dans <strong>Mon analyse</strong> pour renseigner votre profil.<br><br>
+        Notre intelligence artificielle analysera vos données et vous fournira :<br><br>
+        &nbsp;&nbsp;— Une évaluation de votre risque de résiliation de contrat<br>
+        &nbsp;&nbsp;— Le bundle de couverture le plus adapté à votre situation
+    </p>
+</div>
+{% endblock %}

@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+{% block title %}Mon Profil — InsureSmart AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Mon Profil</h1>
+    <p class="page-subtitle">Renseignez votre situation pour obtenir une recommandation 100% personnalisée.</p>
+</div>
+
+<!-- Wizard Navigation -->
+<div class="wizard-nav">
+    <div class="wizard-step-indicator active" id="ind-step-1">
+        <div class="step-icon">1</div>
+        <div class="wizard-step-label">Personnelle</div>
+    </div>
+    <div class="wizard-step-indicator" id="ind-step-2">
+        <div class="step-icon">2</div>
+        <div class="wizard-step-label">Foyer</div>
+    </div>
+    <div class="wizard-step-indicator" id="ind-step-3">
+        <div class="step-icon">3</div>
+        <div class="wizard-step-label">Historique</div>
+    </div>
+</div>
+
+<div class="card" style="max-width: 600px; margin: 0 auto; padding: 32px;">
+    <form method="POST" action="{{ url_for('client.analyse') }}" id="wizard-form">
+        
+        <!-- STEP 1: Personnelle -->
+        <div class="wizard-step-content active" id="step-1">
+            <h3 style="margin-bottom: 24px; color: var(--text);">Situation Personnelle</h3>
+            <div class="form-group">
+                <label for="emp">Votre situation professionnelle</label>
+                <select name="emp" id="emp" class="form-control">
+                    <option value="Employed">Employé salarié</option>
+                    <option value="Self_Employed">Indépendant / Entrepreneur</option>
+                    <option value="Retired">Retraité</option>
+                    <option value="Student">Étudiant</option>
+                    <option value="Unemployed">Sans emploi</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="inc">Revenu annuel estimé ($)</label>
+                <input type="number" name="inc" id="inc" class="form-control" value="40000" min="5000" max="1000000" step="1000">
+            </div>
+            <div class="form-group">
+                <label for="reg">Zone de résidence</label>
+                <select name="reg" id="reg" class="form-control">
+                    <option value="R1">Centre-Ville (R1)</option>
+                    <option value="R2">Périphérie (R2)</option>
+                    <option value="R3">Zone Rurale (R3)</option>
+                    <option value="R4">Zone Industrielle (R4)</option>
+                    <option value="R5">Zone Côtière (R5)</option>
+                    {% for r in ['R6','R7','R8','R9','R10'] %}
+                    <option value="{{ r }}">Région {{ r }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <!-- STEP 2: Foyer & Contrat -->
+        <div class="wizard-step-content" id="step-2">
+            <h3 style="margin-bottom: 24px; color: var(--text);">Foyer & Préférences</h3>
+            <div class="form-group">
+                <label for="ad">Autres adultes à charge (conjoint, parents...)</label>
+                <input type="number" name="ad" id="ad" class="form-control" value="0" min="0" max="10">
+            </div>
+            <div class="form-group">
+                <label for="ch">Enfants (2 à 18 ans)</label>
+                <input type="number" name="ch" id="ch" class="form-control" value="0" min="0" max="10">
+            </div>
+            <div class="form-group">
+                <label for="inf">Nourrissons (Moins de 2 ans)</label>
+                <input type="number" name="inf" id="inf" class="form-control" value="0" min="0" max="5">
+            </div>
+            <div class="form-group">
+                <label for="pay">Comment préférez-vous payer ?</label>
+                <select name="pay" id="pay" class="form-control">
+                    <option value="Monthly">Mensuel (plus de flexibilité)</option>
+                    <option value="Quarterly">Trimestriel</option>
+                    <option value="Semi_Annual">Semestriel</option>
+                    <option value="Annual">Annuel (économies maximales)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="ded">Niveau de franchise souhaité</label>
+                <select name="ded" id="ded" class="form-control">
+                    <option value="Tier_1_High">Haute (prime basse, vous payez plus en cas de sinistre)</option>
+                    <option value="Tier_2_Medium">Moyenne (équilibre prime / couverture)</option>
+                    <option value="Tier_3_Low">Basse (prime plus haute, moins à payer si sinistre)</option>
+                    <option value="Tier_4_Zero_Ded">Zéro franchise (couverture maximale)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- STEP 3: Historique -->
+        <div class="wizard-step-content" id="step-3">
+            <h3 style="margin-bottom: 24px; color: var(--text);">Historique & Antécédents</h3>
+            <div class="form-group">
+                <label for="ex">Êtes-vous déjà client d'une assurance ?</label>
+                <select name="ex" id="ex" class="form-control" onchange="toggleHistory(this.value)">
+                    <option value="0">Non, c'est ma première assurance</option>
+                    <option value="1">Oui, j'ai déjà un contrat ailleurs</option>
+                </select>
+            </div>
+            <div class="form-group" id="group-pd" style="display: none;">
+                <label for="pd">Depuis combien de mois êtes-vous assuré ?</label>
+                <input type="number" name="pd" id="pd" class="form-control" value="0" min="0" max="240">
+            </div>
+            <div class="form-group">
+                <label for="pc">Sinistres déclarés ces 3 dernières années</label>
+                <select name="pc" id="pc" class="form-control">
+                    <option value="0">Aucun sinistre</option>
+                    <option value="1">1 sinistre</option>
+                    <option value="2">2 sinistres</option>
+                    <option value="3">3 sinistres ou plus</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="dq">Depuis combien de temps réfléchissez-vous à souscrire ?</label>
+                <select name="dq" id="dq" class="form-control">
+                    <option value="3">Quelques jours</option>
+                    <option value="15" selected>2 semaines</option>
+                    <option value="30">1 mois</option>
+                    <option value="90">Plusieurs mois</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="ve">Nombre de véhicules à couvrir</label>
+                <input type="number" name="ve" id="ve" class="form-control" value="1" min="1" max="5">
+            </div>
+        </div>
+
+        <!-- Wizard Buttons -->
+        <div class="wizard-footer">
+            <button type="button" class="btn btn-outline" id="btn-prev" onclick="prevStep()" style="visibility: hidden;">Retour</button>
+            <button type="button" class="btn btn-primary" id="btn-next" onclick="nextStep()" style="width: auto;">Continuer</button>
+            <button type="submit" class="btn btn-primary" id="btn-submit" style="display: none; width: auto;">🔍 Trouver mon assurance</button>
+        </div>
+    </form>
+</div>
+
+{% if result %}
+<div class="divider"></div>
+
+<div style="margin-bottom: 16px; text-align: right;">
+    <button onclick="downloadPDF()" class="btn btn-outline btn-sm">
+        📄 Télécharger en PDF
+    </button>
+</div>
+
+<div id="pdf-content" style="padding: 24px; background: var(--bg-card); border-radius: var(--radius); border: 1px solid var(--border);">
+    <div style="text-align: center; margin-bottom: 24px; border-bottom: 1px solid var(--border-light); padding-bottom: 16px;">
+        <h2 style="font-size: 18px; color: var(--text);">Recommandation InsureSmart AI</h2>
+        <p style="font-size: 13px; color: var(--text-secondary);">Client : {{ session.full_name }} | CIN : {{ session.cin }}</p>
+    </div>
+
+    <div class="results-grid" style="margin-top: 0;">
+        <div>
+            <h3 style="font-size:14px; font-weight:600; margin-bottom:14px; color:var(--text);">Votre profil de risque</h3>
+            {% if result.pred == 1 %}
+            <div class="badge badge-danger">
+                Risque élevé de résiliation · {{ "%.1f"|format(result.prob * 100) }}%
+                <small>Notre IA détecte un besoin d'accompagnement fort. Un conseiller prendra contact avec vous.</small>
+            </div>
+            {% else %}
+            <div class="badge badge-success">
+                Profil de fidélité stable · {{ "%.1f"|format(result.prob * 100) }}%
+                <small>Votre profil est idéal pour des offres longue durée avantageuses.</small>
+            </div>
+            {% endif %}
+
+            <h3 style="font-size:14px; font-weight:600; margin:20px 0 14px; color:var(--text);">L'offre taillée pour vous</h3>
+            <div class="badge badge-info" style="border-left-width: 6px;">
+                <strong style="font-size: 18px;">{{ result.bundle_name }}</strong>
+                <small style="margin-top: 8px; font-size: 14px;">{{ result.bundle_desc }}</small>
+            </div>
+            
+            <form method="POST" action="{{ url_for('client.subscribe') }}" style="margin-top: 20px;">
+                <!-- Pass the original form data so the backend can save it -->
+                <input type="hidden" name="emp" value="{{ request.form.emp }}">
+                <input type="hidden" name="inc" value="{{ request.form.inc }}">
+                <input type="hidden" name="reg" value="{{ request.form.reg }}">
+                <input type="hidden" name="ad" value="{{ request.form.ad }}">
+                <input type="hidden" name="ch" value="{{ request.form.ch }}">
+                <input type="hidden" name="inf" value="{{ request.form.inf }}">
+                <input type="hidden" name="ex" value="{{ request.form.ex }}">
+                <input type="hidden" name="pd" value="{{ request.form.pd }}">
+                <input type="hidden" name="pc" value="{{ request.form.pc }}">
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 16px;">
+                    ✅ Souscrire à cette offre
+                </button>
+            </form>
+        </div>
+
+        <div class="gauge-container">
+            <canvas id="gaugeChart" width="280" height="200"></canvas>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Wizard Logic
+    let currentStep = 1;
+    const totalSteps = 3;
+
+    function toggleHistory(val) {
+        document.getElementById('group-pd').style.display = (val === '1') ? 'block' : 'none';
+    }
+
+    function updateWizard() {
+        // Update content visibility
+        for (let i = 1; i <= totalSteps; i++) {
+            document.getElementById(`step-${i}`).classList.remove('active');
+            let ind = document.getElementById(`ind-step-${i}`);
+            ind.classList.remove('active');
+            if (i < currentStep) ind.classList.add('completed');
+            else ind.classList.remove('completed');
+        }
+        document.getElementById(`step-${currentStep}`).classList.add('active');
+        document.getElementById(`ind-step-${currentStep}`).classList.add('active');
+
+        // Update buttons
+        document.getElementById('btn-prev').style.visibility = (currentStep === 1) ? 'hidden' : 'visible';
+        
+        if (currentStep === totalSteps) {
+            document.getElementById('btn-next').style.display = 'none';
+            document.getElementById('btn-submit').style.display = 'inline-flex';
+        } else {
+            document.getElementById('btn-next').style.display = 'inline-flex';
+            document.getElementById('btn-submit').style.display = 'none';
+        }
+    }
+
+    function nextStep() {
+        if (currentStep < totalSteps) { currentStep++; updateWizard(); }
+    }
+    function prevStep() {
+        if (currentStep > 1) { currentStep--; updateWizard(); }
+    }
+</script>
+
+{% if result %}
+<script>
+    const prob = {{ result.prob }};
+    const ctx = document.getElementById('gaugeChart').getContext('2d');
+    const color = prob > 0.5 ? '#EF4444' : '#10B981';
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            datasets: [{
+                data: [prob * 100, 100 - prob * 100],
+                backgroundColor: [color, 'rgba(51,65,85,0.3)'],
+                borderWidth: 0,
+                circumference: 180,
+                rotation: 270
+            }]
+        },
+        options: {
+            responsive: false,
+            cutout: '75%',
+            plugins: {
+                legend: { display: false },
+                tooltip: { enabled: false }
+            }
+        },
+        plugins: [{
+            id: 'gaugeText',
+            afterDraw(chart) {
+                const { ctx, chartArea: { left, right, top, bottom } } = chart;
+                const cx = (left + right) / 2;
+                const cy = bottom - 20;
+                ctx.save();
+                ctx.font = 'bold 28px Inter';
+                ctx.fillStyle = color;
+                ctx.textAlign = 'center';
+                ctx.fillText((prob * 100).toFixed(1) + '%', cx, cy - 10);
+                ctx.font = '12px Inter';
+                ctx.fillStyle = '#94A3B8';
+                ctx.fillText('Risque modélisé', cx, cy + 12);
+                ctx.restore();
+            }
+        }]
+    });
+
+    function downloadPDF() {
+        const element = document.getElementById('pdf-content');
+        const opt = {
+            margin:       10,
+            filename:     'Recommandation_InsureSmart.pdf',
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, backgroundColor: '#0F172A' },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+    
+    // Automatically scroll to results if they exist
+    window.onload = function() {
+        document.getElementById('pdf-content').scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+{% endif %}
+{% endblock %}
